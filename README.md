@@ -2,7 +2,7 @@
 
 ForexGold is an independent, commercially deployable automated trading product for Forex and Gold on MetaTrader 5.
 
-**Status: Milestone 2 — Python research harness on synthetic bars.** Live trading is not implemented. No Expert Advisor in this repository sends orders. Research tests check decision logic only. They are not a performance result.
+**Status: Milestone 6 — demo dashboard shell.** The M3 decision still stands: do not port `fg-trend-0.1.0` to an Expert Advisor. Live trading is not implemented. No Expert Advisor in this repository sends orders. The research report is not a performance claim.
 
 No strategy in this repository is assumed to be profitable. Backtesting and forward testing are mandatory before any live trading milestone.
 
@@ -79,7 +79,7 @@ ForexGold/
 
 ## How milestones are approved
 
-Each roadmap milestone is implemented only after explicit approval. Phase 1 ends when these documents are accepted or revised. The next step is Milestone 0 review, described in the roadmap.
+Each roadmap milestone is implemented only after explicit approval. The M3 report is `research/reports/m3-2024-dukascopy.md`. M4 stays closed. The dashboard shell is `web/`, and the database policies are `supabase/migrations/20261217170000_m6_identity.sql`. A new strategy version is still required before any Expert Advisor.
 
 ## Disclaimer
 

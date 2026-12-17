@@ -1,0 +1,12 @@
+{
+  "disclaimer": "This report tests fg-trend-0.1.0 and fg-risk-0.1.0 on historical bars. It is not evidence that the strategy is profitable, and it is not a marketing claim.",
+  "decision": "REVISE",
+  "reasons": [
+    "Fewer than 5000 M15 bars: USDCAD, NZDUSD, EURJPY.",
+    "6 symbols have at least 5 closes, below 8.",
+    "Isolated book result is inside the flat band, so this version shows no material edge."
+  ],
+  "totalPnl": -409.55277708468384,
+  "closedTrades": 234,
+  "generatedAt": "2026-12-17T17:10:40+01:00"
+}

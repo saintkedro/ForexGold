@@ -2,7 +2,10 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+research/data/
 node_modules/
+.next/
+web/data/
 .env
 .env.*
 *.log

@@ -251,4 +251,4 @@ External dependencies to provision per milestone, each in accounts owned by Fore
 
 ## 6. Immediate next step
 
-Review this pack and answer section 4. After approval, the following implementation step is M1 only: folders, JSON schemas, and CI. That step still contains no live trading.
+M3 has a recorded decision in `research/reports/m3-2024-dukascopy.md`: REVISE `fg-trend-0.1.0`. Do not start M4 on this version. The next research step is a new strategy version, or a rerun after USDCAD, NZDUSD, and EURJPY have a named M15 source. That step still contains no live trading.

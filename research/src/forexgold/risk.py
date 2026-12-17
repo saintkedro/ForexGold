@@ -330,6 +330,25 @@ class RiskEngine:
         if self.state.resume_on is not None and today >= self.state.resume_on:
             self.state.resume_on = None
 
+    def roll_day(self, today: date, equity: float) -> None:
+        self._roll_day(today, equity)
+
+    def update_limits(self, equity: float) -> bool:
+        """Update the peak and loss locks from a marked equity. True means flatten EA positions once."""
+        was_daily = self.state.daily_locked
+        was_drawdown = self.state.drawdown_locked
+        if not self.state.drawdown_locked and equity > self.state.equity_peak:
+            self.state.equity_peak = equity
+        daily_loss = _daily_loss_hit(self.state, equity, self.profile)
+        if daily_loss:
+            self.state.daily_locked = True
+        drawdown_hit = _drawdown_hit(self.state, equity, self.profile)
+        if drawdown_hit:
+            self.state.drawdown_locked = True
+        return (daily_loss and self.profile.flatten_on_daily_loss and not was_daily) or (
+            drawdown_hit and self.profile.flatten_on_drawdown and not was_drawdown
+        )
+
     def _paused(self, today: date) -> bool:
         if self.state.daily_locked or self.state.drawdown_locked:
             return True

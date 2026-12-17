@@ -1,0 +1,91 @@
+:root {
+  color: #1c1917;
+  background: #f6f3ee;
+  font-family: Georgia, "Iowan Old Style", serif;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: #1d4e4a;
+}
+
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.lede, .note, footer {
+  line-height: 1.5;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e4ddd2;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  margin: 1rem 0;
+}
+
+label {
+  display: block;
+  margin: 0.8rem 0 0.25rem;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+}
+
+input, select, button {
+  font: inherit;
+}
+
+input, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.5rem;
+}
+
+button, .button {
+  display: inline-block;
+  margin-top: 1rem;
+  background: #1d4e4a;
+  color: white;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.locked {
+  color: #57534e;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+}
+
+footer {
+  margin-top: 2rem;
+  color: #57534e;
+  font-size: 0.92rem;
+}
+
+.error {
+  color: #9f1239;
+}
