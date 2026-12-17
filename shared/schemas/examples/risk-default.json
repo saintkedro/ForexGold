@@ -1,0 +1,18 @@
+{
+  "version": "fg-risk-0.1.0",
+  "riskPerTradePct": 0.5,
+  "dailyLossLimitPct": 2,
+  "maxDrawdownPct": 10,
+  "maxOpenPositions": 3,
+  "maxTradesPerDay": 5,
+  "rewardMultiple": 2,
+  "consecutiveLossesBeforePause": 3,
+  "stopLossRequired": true,
+  "martingaleEnabled": false,
+  "gridEnabled": false,
+  "flattenOnDailyLoss": true,
+  "flattenOnDrawdown": true,
+  "maxDeviationPointsForex": 10,
+  "maxDeviationPointsGold": 50,
+  "liveTradingEnabled": false
+}

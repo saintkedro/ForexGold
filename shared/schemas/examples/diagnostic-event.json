@@ -1,0 +1,13 @@
+{
+  "ts": "2026-12-17T14:00:00Z",
+  "level": "info",
+  "module": "risk",
+  "event": "rejected",
+  "accountLogin": "10000001",
+  "brokerServer": "Broker-Demo",
+  "logicalSymbol": "EURUSD",
+  "brokerSymbol": "EURUSD.m",
+  "strategyVersion": "fg-trend-0.1.0",
+  "signalIdentity": "fg-trend-0.1.0|10000001|EURUSD|long|2026-12-17T13:45:00Z",
+  "detail": { "code": "LIVE_DISABLED" }
+}

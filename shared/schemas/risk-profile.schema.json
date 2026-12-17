@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forexgold.dev/schemas/risk-profile.schema.json",
+  "title": "ForexGold risk profile",
+  "description": "Risk limits for fg-risk-0.1.0. Percent fields are percentages, so 0.5 means 0.5 percent. Ceilings match docs/RISK_MANAGEMENT.md. This schema does not enable live trading.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "riskPerTradePct",
+    "dailyLossLimitPct",
+    "maxDrawdownPct",
+    "maxOpenPositions",
+    "maxTradesPerDay",
+    "rewardMultiple",
+    "consecutiveLossesBeforePause",
+    "stopLossRequired",
+    "martingaleEnabled",
+    "gridEnabled",
+    "flattenOnDailyLoss",
+    "flattenOnDrawdown",
+    "maxDeviationPointsForex",
+    "maxDeviationPointsGold",
+    "liveTradingEnabled"
+  ],
+  "properties": {
+    "version": { "const": "fg-risk-0.1.0" },
+    "riskPerTradePct": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1,
+      "description": "Percent of equity risked per trade. Hard ceiling is 1 percent."
+    },
+    "dailyLossLimitPct": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 5,
+      "description": "Percent of day-start equity. Hard ceiling is 5 percent."
+    },
+    "maxDrawdownPct": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 20,
+      "description": "Percent from the stored equity peak. Hard ceiling is 20 percent."
+    },
+    "maxOpenPositions": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "maxTradesPerDay": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "rewardMultiple": { "type": "number", "minimum": 1, "maximum": 5 },
+    "consecutiveLossesBeforePause": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 3,
+      "description": "Cannot be relaxed above 3."
+    },
+    "stopLossRequired": { "const": true },
+    "martingaleEnabled": { "const": false },
+    "gridEnabled": { "const": false },
+    "flattenOnDailyLoss": { "type": "boolean" },
+    "flattenOnDrawdown": { "type": "boolean" },
+    "maxDeviationPointsForex": { "type": "integer", "minimum": 0, "maximum": 10 },
+    "maxDeviationPointsGold": { "type": "integer", "minimum": 0, "maximum": 50 },
+    "liveTradingEnabled": {
+      "const": false,
+      "description": "Milestone 1 ships this flag false. A later approved milestone must change the schema before live entries are representable."
+    }
+  }
+}

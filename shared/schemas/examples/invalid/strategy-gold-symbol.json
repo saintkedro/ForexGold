@@ -1,0 +1,25 @@
+{
+  "version": "fg-trend-0.1.0",
+  "profile": "gold",
+  "logicalSymbols": ["EURUSD"],
+  "timeframes": { "entry": "M15", "confirmation": "H1", "regime": "H4" },
+  "parameters": {
+    "emaFastPeriod": 20,
+    "emaSlowPeriod": 50,
+    "rsiPeriod": 14,
+    "rsiLongMin": 40,
+    "rsiLongMax": 65,
+    "rsiShortMin": 35,
+    "rsiShortMax": 60,
+    "macdFast": 12,
+    "macdSlow": 26,
+    "macdSignal": 9,
+    "atrPeriod": 14,
+    "slAtrMult": 2,
+    "rewardMultiple": 2,
+    "maxSpreadAtrFraction": 0.15,
+    "minAtrPrice": 0,
+    "maxAtrPrice": 0,
+    "requireSession": false
+  }
+}

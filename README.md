@@ -2,7 +2,7 @@
 
 ForexGold is an independent, commercially deployable automated trading product for Forex and Gold on MetaTrader 5.
 
-**Status: Phase 1 — architecture and technical planning.** This repository currently contains the planning documents for human review. Trading logic, live order execution, and performance claims are out of scope until each later milestone is approved.
+**Status: Milestone 1 — repository skeleton and schemas.** Live trading is not implemented. No Expert Advisor in this repository sends orders. Trading logic and performance claims stay out of scope until each later milestone is approved.
 
 No strategy in this repository is assumed to be profitable. Backtesting and forward testing are mandatory before any live trading milestone.
 
@@ -40,7 +40,7 @@ ForexGold does not import, modify, reference, or depend on any other trading ass
 
 ## Repository layout (proposed)
 
-Implementation directories are part of the architecture proposal. They are not created in this milestone.
+Milestone 1 creates these directories as placeholders. Strategy code and order execution are not in them yet.
 
 ```text
 ForexGold/

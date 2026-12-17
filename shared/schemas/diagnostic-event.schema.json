@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forexgold.dev/schemas/diagnostic-event.schema.json",
+  "title": "ForexGold diagnostic event",
+  "description": "Structured log record. Must not contain brokerage passwords, API secrets, or license private keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ts", "level", "module", "event", "accountLogin", "brokerServer", "detail"],
+  "properties": {
+    "ts": { "type": "string", "format": "date-time" },
+    "level": { "enum": ["debug", "info", "warning", "error", "critical"] },
+    "module": {
+      "enum": [
+        "market_data",
+        "indicators",
+        "strategy",
+        "risk",
+        "execution",
+        "positions",
+        "licensing",
+        "logging"
+      ]
+    },
+    "event": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "accountLogin": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "brokerServer": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "logicalSymbol": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "brokerSymbol": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "strategyVersion": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "signalIdentity": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "detail": { "type": "object" }
+  }
+}

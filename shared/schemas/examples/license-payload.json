@@ -1,0 +1,10 @@
+{
+  "licenseId": "lic_example_demo",
+  "userId": "user_example",
+  "plan": "research",
+  "exp": 1893456000,
+  "modes": "demo",
+  "maxAccounts": 1,
+  "graceHours": 72,
+  "keyId": "ed25519-2026-01"
+}
