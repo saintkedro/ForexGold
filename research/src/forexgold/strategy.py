@@ -1,4 +1,11 @@
-"""fg-trend-0.1.0 direction rules on closed-bar snapshots."""
+"""Direction rules on closed-bar snapshots.
+
+fg-trend-0.1.0 holds a trade until its stop or target.
+fg-trend-0.2.0 uses the same entries and also exits when the closed H4 regime
+is no longer in the trade's direction. That exit was reserved in the 0.1.0 spec.
+fg-trend-0.3.0 keeps the 0.1.0 stop and target, and requires the pullback to
+reach the slow EMA before a resume can enter. The 0.2.0 exit stays off.
+"""
 
 from __future__ import annotations
 
@@ -28,6 +35,8 @@ class StrategyParameters:
     min_atr_price: float
     max_atr_price: float
     require_session: bool
+    exit_on_regime_break: bool = False
+    pullback_to_slow_ema: bool = False
 
 
 @dataclass(frozen=True)
@@ -62,6 +71,8 @@ def load_strategy_profile(data: dict) -> StrategyProfile:
             min_atr_price=parameters["minAtrPrice"],
             max_atr_price=parameters["maxAtrPrice"],
             require_session=parameters["requireSession"],
+            exit_on_regime_break=bool(parameters.get("exitOnRegimeBreak", False)),
+            pullback_to_slow_ema=bool(parameters.get("pullbackToSlowEma", False)),
         ),
     )
 
@@ -72,6 +83,15 @@ def regime(snapshot: IndicatorSnapshot) -> str:
     if snapshot.close < snapshot.ema_slow and snapshot.ema_fast < snapshot.ema_slow:
         return "bearish"
     return "neutral"
+
+
+def regime_broken(direction: str, higher_regime: str) -> bool:
+    """True when a closed H4 regime no longer supports the open trade."""
+    if direction == "long":
+        return higher_regime != "bullish"
+    if direction == "short":
+        return higher_regime != "bearish"
+    return False
 
 
 def finalize_direction(long_ok: bool, short_ok: bool) -> tuple[str, tuple[Reason, ...]]:
@@ -134,6 +154,25 @@ def evaluate_signal(
     )
 
 
+def _pulled_back(
+    to_slow: bool,
+    previous_extreme: float,
+    entry_extreme: float,
+    previous_fast: float,
+    entry_fast: float,
+    previous_slow: float,
+    entry_slow: float,
+    touched_from_above: bool,
+) -> bool:
+    if to_slow:
+        level_previous, level_entry = previous_slow, entry_slow
+    else:
+        level_previous, level_entry = previous_fast, entry_fast
+    if touched_from_above:
+        return previous_extreme <= level_previous or entry_extreme <= level_entry
+    return previous_extreme >= level_previous or entry_extreme >= level_entry
+
+
 def _atr_ok(floor: float, ceiling: float, atr_value: float) -> bool:
     if atr_value <= 0:
         return False
@@ -147,7 +186,16 @@ def _atr_ok(floor: float, ceiling: float, atr_value: float) -> bool:
 def _long_entry(
     parameters: StrategyParameters, previous: IndicatorSnapshot, entry: IndicatorSnapshot
 ) -> bool:
-    pulled_back = previous.low <= previous.ema_fast or entry.low <= entry.ema_fast
+    pulled_back = _pulled_back(
+        parameters.pullback_to_slow_ema,
+        previous.low,
+        entry.low,
+        previous.ema_fast,
+        entry.ema_fast,
+        previous.ema_slow,
+        entry.ema_slow,
+        touched_from_above=True,
+    )
     resumed = entry.close > entry.ema_fast and entry.close > entry.ema_slow
     rsi_ok = parameters.rsi_long_min <= entry.rsi <= parameters.rsi_long_max
     macd_ok = entry.macd_hist > 0 and entry.macd_hist > entry.macd_hist_previous
@@ -157,7 +205,16 @@ def _long_entry(
 def _short_entry(
     parameters: StrategyParameters, previous: IndicatorSnapshot, entry: IndicatorSnapshot
 ) -> bool:
-    pulled_back = previous.high >= previous.ema_fast or entry.high >= entry.ema_fast
+    pulled_back = _pulled_back(
+        parameters.pullback_to_slow_ema,
+        previous.high,
+        entry.high,
+        previous.ema_fast,
+        entry.ema_fast,
+        previous.ema_slow,
+        entry.ema_slow,
+        touched_from_above=False,
+    )
     resumed = entry.close < entry.ema_fast and entry.close < entry.ema_slow
     rsi_ok = parameters.rsi_short_min <= entry.rsi <= parameters.rsi_short_max
     macd_ok = entry.macd_hist < 0 and entry.macd_hist < entry.macd_hist_previous

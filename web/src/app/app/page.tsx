@@ -1,28 +1,98 @@
+import Link from "next/link";
+
 import { entryDecision } from "@/lib/license";
+import { money } from "@/lib/practice";
+import { PRESET_COPY } from "@/lib/presets";
+import { readState } from "@/lib/store";
 
-const EXP = 1893456000;
+export const dynamic = "force-dynamic";
 
-export default function AppHome() {
+const START = 10_000;
+
+export default function OverviewPage() {
+  const state = readState();
   const now = Math.floor(Date.now() / 1000);
-  const decision = entryDecision({
-    exp: EXP,
+  const license = entryDecision({
+    exp: 1_893_456_000,
     modes: "demo",
     now,
     lastVerifiedAt: now,
   });
+  const change = Math.round((state.equity - START) * 100) / 100;
+  const latest = state.paperTrades[0];
   return (
     <>
-      <h1>Your demo</h1>
-      <section className="card">
-        <p>Plan: research demo. Mode: demo. Live trading: off.</p>
-        <p>License grace if the connection drops: 72 hours. After that, new entries stop and existing stops stay.</p>
-        <p>{decision.reason}</p>
-        <p className="locked">Stops on open trades: kept.</p>
+      <header className="page-head">
+        <div>
+          <div className="kicker">Workspace</div>
+          <h1>Overview</h1>
+          <p className="lede">Practice account for Forex and Gold. Live trading is off.</p>
+        </div>
+        <Link className="btn" href="/app/practice">Run a setup</Link>
+      </header>
+      <section className="stats">
+        <article className="stat">
+          <span>Balance</span>
+          <strong>{money(state.equity)}</strong>
+        </article>
+        <article className="stat">
+          <span>From the $10,000 start</span>
+          <strong className={change < 0 ? "bad" : "good"}>{money(change)}</strong>
+        </article>
+        <article className="stat">
+          <span>Risk per trade</span>
+          <strong>{state.risk.riskPerTradePct}%</strong>
+        </article>
+        <article className="stat">
+          <span>License</span>
+          <strong>Demo</strong>
+        </article>
       </section>
-      <p className="note">
-        The current strategy version was not approved for an Expert Advisor. You can still learn the preset and
-        the account form. Nothing here places a trade.
-      </p>
+      <section className="panel">
+        <header>
+          <h2>{PRESET_COPY[state.strategy].title} preset</h2>
+          <span className="badge">{license.entriesAllowed ? "Practice entries on" : "Entries paused"}</span>
+        </header>
+        <div className="product-body">
+          <p>{PRESET_COPY[state.strategy].body}</p>
+          <p className="muted">{license.reason}</p>
+          <Link className="btn btn-ghost" href="/app/config">Edit risk</Link>
+        </div>
+      </section>
+      <section className="panel">
+        <header>
+          <h2>Recent practice</h2>
+          <Link href="/app/diagnostics">Activity</Link>
+        </header>
+        {state.paperTrades.length === 0 ? (
+          <div className="product-body">
+            <p>No practice result recorded yet.</p>
+            <Link className="btn" href="/app/practice">Open the practice desk</Link>
+          </div>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Setup</th>
+                <th>Symbol</th>
+                <th className="num">Result</th>
+                <th className="num">Balance after</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.paperTrades.slice(0, 5).map((trade, index) => (
+                <tr key={`${trade.id}-${index}`}>
+                  <td>{trade.title}</td>
+                  <td>{trade.symbol}</td>
+                  <td className={trade.pnl < 0 ? "num bad" : "num good"}>{money(trade.pnl)}</td>
+                  <td className="num">{money(trade.equityAfter)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {latest ? <p className="fine product-body">Latest ticket: {latest.title}.</p> : null}
+      </section>
     </>
   );
 }

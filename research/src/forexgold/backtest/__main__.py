@@ -36,15 +36,25 @@ def main() -> None:
         help="Download Dukascopy ticks for symbols missing from the EV catalogue",
     )
     parser.add_argument("--cache", type=Path, default=ROOT / "research" / "data" / "ev")
-    parser.add_argument("--report", type=Path, default=ROOT / "research" / "reports" / "m3-2024-dukascopy.md")
+    parser.add_argument("--strategy", choices=("0.1.0", "0.2.0", "0.3.0"), default="0.3.0")
+    parser.add_argument("--report", type=Path, default=None)
     args = parser.parse_args()
     start = date.fromisoformat(args.start)
     end = date.fromisoformat(args.end)
-    print(DISCLAIMER, flush=True)
+    version = f"fg-trend-{args.strategy}"
+    report = args.report
+    if report is None:
+        names = {
+            "0.1.0": "m3-2024-dukascopy.md",
+            "0.2.0": "m3-2024-fg-trend-0.2.0.md",
+            "0.3.0": "m3-2024-fg-trend-0.3.0.md",
+        }
+        report = ROOT / "research" / "reports" / names[args.strategy]
+    print(DISCLAIMER.replace("fg-trend-0.1.0", version), flush=True)
     market_bars, sources, hashes = _load_market(
         args.cache, start, end, args.workers, fetch_ticks=args.fetch_ticks
     )
-    forex, gold, risk = _profiles()
+    forex, gold, risk = _profiles(args.strategy)
     base_profiles = {symbol: gold if symbol == "XAUUSD" else forex for symbol in SYMBOLS}
     prepared = {symbol: prepare(symbol, market_bars[symbol], base_profiles[symbol].parameters) for symbol in SYMBOLS}
     print("Running frozen isolated books", flush=True)
@@ -67,7 +77,8 @@ def main() -> None:
     decision = decide(isolated, perturbations, stress)
     counts = {symbol: len(market_bars[symbol]) for symbol in SYMBOLS}
     write_report(
-        args.report,
+        report,
+        strategy_version=version,
         isolated=isolated,
         combined=combined,
         perturbations=perturbations,
@@ -78,7 +89,7 @@ def main() -> None:
         bar_counts=counts,
         sources=sources,
     )
-    print(f"{decision.outcome}: {args.report}", flush=True)
+    print(f"{decision.outcome}: {report}", flush=True)
 
 
 DUKA_SOURCE = (
@@ -160,9 +171,10 @@ def _hash_days(cache: Path, symbol: str, start: date, end: date) -> str:
     return digest.hexdigest()
 
 
-def _profiles() -> tuple[StrategyProfile, StrategyProfile, RiskProfile]:
-    forex = load_strategy_profile(json_load(ROOT / "shared" / "schemas" / "examples" / "strategy-forex.json"))
-    gold = load_strategy_profile(json_load(ROOT / "shared" / "schemas" / "examples" / "strategy-gold.json"))
+def _profiles(strategy: str) -> tuple[StrategyProfile, StrategyProfile, RiskProfile]:
+    suffix = "" if strategy == "0.1.0" else f"-{strategy}"
+    forex = load_strategy_profile(json_load(ROOT / "shared" / "schemas" / "examples" / f"strategy-forex{suffix}.json"))
+    gold = load_strategy_profile(json_load(ROOT / "shared" / "schemas" / "examples" / f"strategy-gold{suffix}.json"))
     risk = load_risk_profile(json_load(ROOT / "shared" / "schemas" / "examples" / "risk-default.json"))
     return forex, gold, risk
 

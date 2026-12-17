@@ -28,7 +28,7 @@ from forexgold.risk import (
     RiskState,
     SymbolSpec,
 )
-from forexgold.strategy import StrategyProfile, evaluate_signal
+from forexgold.strategy import StrategyProfile, evaluate_signal, regime, regime_broken
 
 
 @dataclass
@@ -123,6 +123,7 @@ def run_book(
     cash = START_EQUITY
     positions: dict[str, _Position] = {}
     pending: dict[str, _Pending | None] = {symbol: None for symbol in traded}
+    regime_exit_from: dict[str, int | None] = {symbol: None for symbol in traded}
     last_quote: dict[str, QuoteBar] = {}
     result = BookResult(label=label)
     peak = START_EQUITY
@@ -195,12 +196,22 @@ def run_book(
             rate_at(moment),
             result,
         )
-        closed = _stop_exit(symbol, _shift(bar, extras.get(symbol, 0.0)), positions.get(symbol), risk_profile)
-        if closed is not None and symbol in positions:
+        quote = _shift(bar, extras.get(symbol, 0.0))
+        regime_due = regime_exit_from.get(symbol)
+        if regime_due == index - 1 and symbol in positions:
+            opened = _regime_open_exit(symbol, quote, positions[symbol], risk_profile)
             _close_position(
-                engine, positions, symbol, closed[0], closed[1], bar.open_time, moment, cash_box := _Cash(cash), result, price_pnl, rate_at
+                engine, positions, symbol, opened[0], opened[1], bar.open_time, moment, cash_box := _Cash(cash), result, price_pnl, rate_at
             )
             cash = cash_box.value
+            regime_exit_from[symbol] = None
+        else:
+            closed = _stop_exit(symbol, quote, positions.get(symbol), risk_profile)
+            if closed is not None and symbol in positions:
+                _close_position(
+                    engine, positions, symbol, closed[0], closed[1], bar.open_time, moment, cash_box := _Cash(cash), result, price_pnl, rate_at
+                )
+                cash = cash_box.value
         _apply_swap(positions.get(symbol), bar, rate_at(moment))
         marked = equity_at("close", symbol)
         remember_drawdown(marked)
@@ -227,7 +238,11 @@ def run_book(
             continue
         if symbol in positions:
             pending[symbol] = None
+            regime_exit_from[symbol] = (
+                index if _regime_break(market[symbol], index, positions[symbol], profiles[symbol]) else None
+            )
             continue
+        regime_exit_from[symbol] = None
         pending[symbol] = _make_pending(
             market[symbol], index, bar, profiles[symbol], extras.get(symbol, 0.0), signal_override, result
         )
@@ -357,6 +372,29 @@ def _fill_pending(
         opened_at=bar.open_time,
         slip_price=slip,
     )
+
+
+def _regime_break(series: Series, index: int, position: _Position, profile: StrategyProfile) -> bool:
+    if not profile.parameters.exit_on_regime_break:
+        return False
+    higher = series.higher[index]
+    if higher is None:
+        return False
+    return regime_broken(position.direction, regime(higher))
+
+
+def _regime_open_exit(
+    symbol: str, quote: QuoteBar, position: _Position, risk_profile: RiskProfile
+) -> tuple[float, str]:
+    slip = slippage_price(symbol, risk_profile)
+    position.slip_price += slip
+    if position.direction == "long":
+        if quote.bid_open <= position.stop:
+            return quote.bid_open - slip, "gap_stop"
+        return quote.bid_open - slip, "regime_exit"
+    if quote.ask_open >= position.stop:
+        return quote.ask_open + slip, "gap_stop"
+    return quote.ask_open + slip, "regime_exit"
 
 
 def _stop_exit(symbol: str, quote: QuoteBar, position: _Position | None, risk_profile: RiskProfile) -> tuple[float, str] | None:

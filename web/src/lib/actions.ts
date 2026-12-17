@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { practicePlan } from "./practice";
 import { parseAccount, parseRisk, type StrategyName } from "./presets";
 import { readState, writeState } from "./store";
 
@@ -54,4 +55,29 @@ export async function saveAccount(form: FormData) {
   });
   writeState(state);
   redirect("/app/accounts?saved=1");
+}
+
+export async function recordPractice(form: FormData) {
+  const id = String(form.get("setup") ?? "");
+  const state = readState();
+  const plan = practicePlan(id, state.risk, state.equity);
+  if (!plan) {
+    redirect("/app/practice?error=Choose+a+practice+setup.");
+  }
+  if (plan.outcome !== "skipped") {
+    state.equity = Math.round((state.equity + plan.pnl) * 100) / 100;
+    state.paperTrades.unshift({
+      id: plan.id,
+      title: plan.title,
+      symbol: plan.symbol,
+      pnl: plan.pnl,
+      equityAfter: state.equity,
+    });
+  }
+  state.notes.unshift({
+    ts: new Date().toISOString(),
+    text: `${plan.title}. ${plan.reason}`,
+  });
+  writeState(state);
+  redirect(`/app/practice?setup=${plan.id}&done=1`);
 }

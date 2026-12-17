@@ -67,6 +67,7 @@ def write_report(
     stress: dict[str, BookResult],
     decision: Decision,
     window: str,
+    strategy_version: str = "fg-trend-0.1.0",
     hashes: dict[str, str],
     bar_counts: dict[str, int],
     sources: dict[str, str],
@@ -75,10 +76,27 @@ def write_report(
     lines = [
         "# M3 historical research report",
         "",
-        DISCLAIMER,
+        DISCLAIMER.replace("fg-trend-0.1.0", strategy_version),
         "",
         "Live trading is not enabled. This file stays out of product and marketing pages.",
         "",
+    ]
+    if strategy_version == "fg-trend-0.3.0":
+        lines.extend(
+            [
+                "This version keeps the fg-trend-0.1.0 stop, target, and higher-timeframe rules. The one entry change is that a pullback must reach the slow EMA, not only the fast EMA, before a resume can enter. The 0.2.0 regime exit stays off. Parameters were not searched.",
+                "",
+            ]
+        )
+    elif strategy_version == "fg-trend-0.2.0":
+        lines.extend(
+            [
+                "This version keeps the fg-trend-0.1.0 entry rules. The one change is an exit when the closed H4 regime is no longer in the trade's direction. The exit fills at the next M15 open. A stop that is already through the open still fills as a gap stop. Parameters were not searched.",
+                "",
+            ]
+        )
+    lines.extend(
+        [
         "## Decision rule",
         "",
         "The rule was fixed in code before the 2024 run. Continue to M4 only when all of these hold:",
@@ -90,14 +108,15 @@ def write_report(
         "- RSI shifts of +2 and -2, stop-multiple shifts of 10%, and reward multiples 1.5 and 2.5 keep that sign.",
         "- A stress that adds 0.5 pip on FX and 0.10 on Gold keeps that sign.",
         "",
-        "Anything else is REVISE: do not start the M4 Expert Advisor port on `fg-trend-0.1.0`.",
+        f"Anything else is REVISE: do not start the M4 Expert Advisor port on `{strategy_version}`.",
         "CONTINUE_TO_M4 only authorizes a strategy-tester port of this same version. It does not enable live trading.",
         "",
         "## Outcome",
         "",
         f"**{decision.outcome}**",
         "",
-    ]
+        ]
+    )
     if decision.reasons:
         lines.extend(f"- {reason}" for reason in decision.reasons)
     else:
@@ -121,6 +140,14 @@ def write_report(
         )
     lines.extend(["", "## Costs", "", "```json", json.dumps(assumptions_payload(), indent=2), "```", ""])
     lines.extend(_table("Isolated frozen runs", isolated))
+    reasons: dict[str, int] = {}
+    for result in isolated.values():
+        for trade in result.trades:
+            reasons[trade.reason] = reasons.get(trade.reason, 0) + 1
+    if reasons:
+        lines.extend(["", "Close reasons on the isolated books:", ""])
+        for reason, count in sorted(reasons.items()):
+            lines.append(f"- {reason}: {count}")
     lines.extend(["", "### Combined account", ""])
     lines.extend(_table("One shared 10,000 USD account", {"book": combined}))
     lines.extend(["", "## Perturbations", "", "Each column is the sum of isolated final equity minus 10,000 USD.", ""])
@@ -146,7 +173,8 @@ def write_report(
     )
     path.write_text("\n".join(lines), encoding="utf-8")
     payload = {
-        "disclaimer": DISCLAIMER,
+        "disclaimer": DISCLAIMER.replace("fg-trend-0.1.0", strategy_version),
+        "strategyVersion": strategy_version,
         "decision": decision.outcome,
         "reasons": list(decision.reasons),
         "totalPnl": decision.total_pnl,

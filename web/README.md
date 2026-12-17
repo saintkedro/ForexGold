@@ -9,6 +9,6 @@ npm test
 npm run dev
 ```
 
-Open the site, choose **Continue on demo**, then save a preset and an MT5 account number. The session is a local cookie. Supabase Auth is described by the migration and is not connected in this shell.
+Open the site and choose **Open workspace**. The practice account starts at $10,000. Overview, Practice, Risk, Accounts, and Activity are local pages. Nothing on those pages sends a broker order. Supabase Auth is described by the migration and is not connected in this shell.
 
 There is no Expert Advisor download. `fg-trend-0.1.0` was not approved for a tester port.

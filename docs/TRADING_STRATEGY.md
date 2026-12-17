@@ -99,7 +99,7 @@ All must be true:
 
 1. H4 regime is bullish.
 2. H1 confirmation is bullish.
-3. Pullback: `low[t-1] <= emaFast[t-1]` or `low[t] <= emaFast[t]`.
+3. Pullback: `low[t-1] <= emaFast[t-1]` or `low[t] <= emaFast[t]`. In `fg-trend-0.3.0` the same test uses `emaSlow` instead of `emaFast`.
 4. Resume: `close[t] > emaFast[t]`.
 5. Location: `close[t] > emaSlow[t]`.
 6. RSI band: `rsiLongMin <= rsi[t] <= rsiLongMax`.
@@ -113,7 +113,7 @@ All must be true:
 
 1. H4 regime is bearish.
 2. H1 confirmation is bearish.
-3. Pullback: `high[t-1] >= emaFast[t-1]` or `high[t] >= emaFast[t]`.
+3. Pullback: `high[t-1] >= emaFast[t-1]` or `high[t] >= emaFast[t]`. In `fg-trend-0.3.0` the same test uses `emaSlow` instead of `emaFast`.
 4. Resume: `close[t] < emaFast[t]`.
 5. Location: `close[t] < emaSlow[t]`.
 6. RSI band: `rsiShortMin <= rsi[t] <= rsiShortMax`.
@@ -160,6 +160,8 @@ Prices are then normalized to the symbol's digits. Risk management widens the st
 While this EA already has a position on the logical symbol, a new signal on that symbol is rejected with `MAX_POSITIONS` or a dedicated `SYMBOL_OCCUPIED` reason inside the position cap. The initial cap is also account-wide (see risk spec): at most 3 open EA positions.
 
 Opposite signals do not reverse a position in v0.1. The open trade keeps its original stop and take-profit. An opposite-regime exit is a possible later experiment and is off in this version so the first tests measure the fixed 1:2 bracket.
+
+`fg-trend-0.2.0` is that experiment. Entries, stops, and targets stay as written above. While a position is open, a closed H4 regime that is no longer in the trade's direction (neutral or opposite) exits at the next M15 open. If that open is already through the stop, the fill is the gap-stop fill. The exit does not replace the stop, and it does not reverse into a new position on the same bar.
 
 ## 7. Sessions and trading hours
 
@@ -210,6 +212,8 @@ A weak or unstable research result stops the execution milestone. It does not tr
 
 | Version | Contents |
 | --- | --- |
-| `fg-trend-0.1.0` | This document's rules and the parameter table above. |
+| `fg-trend-0.1.0` | This document's entry rules and the parameter table above. Holds until the stop or the target. |
+| `fg-trend-0.2.0` | The same entries. Also exits at the next M15 open when the closed H4 regime no longer supports the open trade. |
+| `fg-trend-0.3.0` | The same stop and target as 0.1.0. A pullback must reach the slow EMA before a resume can enter. The 0.2.0 exit stays off. |
 
 Any change to a comparison, a period, or a default parameter increments the version. The EA logs the version on every signal and order.

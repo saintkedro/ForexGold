@@ -8,6 +8,8 @@ import pytest
 
 from forexgold.indicators import atr, ema, macd, rsi
 from forexgold.parity import DISCLAIMER, fixture_path, load_fixture, main
+from dataclasses import replace
+
 from forexgold.strategy import evaluate_signal, finalize_direction, load_strategy_profile
 from forexgold.types import IndicatorSnapshot
 
@@ -107,6 +109,28 @@ def test_wide_forex_spread_is_flat():
     )
     assert signal.direction == "flat"
     assert any(reason.rule == "SPREAD" and not reason.passed for reason in signal.reasons)
+
+
+def test_slow_ema_pullback_rejects_a_fast_ema_touch():
+    fixture = load_fixture()
+    case = next(item for item in fixture["signals"] if item["name"] == "long")
+    higher = _snapshot(case["higher"])
+    confirmation = _snapshot(case["confirmation"])
+    previous = _snapshot(case["previous"])
+    entry = _snapshot(case["entry"])
+    profile = _profile("forex-0.3.0")
+    shallow = evaluate_signal(profile, "EURUSD", higher, confirmation, previous, entry, case["spreadPrice"])
+    assert shallow.direction == "flat"
+    deep = evaluate_signal(
+        profile,
+        "EURUSD",
+        higher,
+        confirmation,
+        replace(previous, low=previous.ema_slow),
+        entry,
+        case["spreadPrice"],
+    )
+    assert deep.direction == "long"
 
 
 def test_parity_output_disclaims_performance(capsys):

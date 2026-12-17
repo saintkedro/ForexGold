@@ -1,6 +1,8 @@
 # Research
 
-Python harness for `fg-trend-0.1.0` and `fg-risk-0.1.0`.
+Python harness for `fg-trend-0.1.0`, `fg-trend-0.2.0`, and `fg-risk-0.1.0`.
+
+`fg-trend-0.3.0` keeps the 0.1.0 stop and target and requires the pullback to reach the slow EMA. Run `python -m forexgold.backtest --strategy 0.3.0`. That writes `research/reports/m3-2024-fg-trend-0.3.0.md`. Pass `--strategy 0.1.0` or `--strategy 0.2.0` for the earlier reports. The report is not a performance claim.
 
 This package evaluates indicators, signal direction, and risk decisions on synthetic bars. It does not send brokerage orders. A passing test is a logic check. It is not evidence that the strategy makes money.
 

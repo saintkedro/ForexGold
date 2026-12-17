@@ -21,6 +21,10 @@ INVALID = EXAMPLES / "invalid"
 SCHEMA_FOR_EXAMPLE = {
     "strategy-forex.json": "strategy-profile.schema.json",
     "strategy-gold.json": "strategy-profile.schema.json",
+    "strategy-forex-0.2.0.json": "strategy-profile-0.2.0.schema.json",
+    "strategy-gold-0.2.0.json": "strategy-profile-0.2.0.schema.json",
+    "strategy-forex-0.3.0.json": "strategy-profile-0.3.0.schema.json",
+    "strategy-gold-0.3.0.json": "strategy-profile-0.3.0.schema.json",
     "strategy-gold-symbol.json": "strategy-profile.schema.json",
     "risk-default.json": "risk-profile.schema.json",
     "risk-above-ceiling.json": "risk-profile.schema.json",

@@ -251,4 +251,4 @@ External dependencies to provision per milestone, each in accounts owned by Fore
 
 ## 6. Immediate next step
 
-M3 has a recorded decision in `research/reports/m3-2024-dukascopy.md`: REVISE `fg-trend-0.1.0`. Do not start M4 on this version. The next research step is a new strategy version, or a rerun after USDCAD, NZDUSD, and EURJPY have a named M15 source. That step still contains no live trading.
+M3 recorded REVISE for `fg-trend-0.1.0`, `fg-trend-0.2.0`, and `fg-trend-0.3.0`. Do not start M4 on these versions. `0.3.0` requires the pullback to reach the slow EMA. On the 2024 window that book is negative under the stated costs, and USDCAD, NZDUSD, and EURJPY still have no M15 source. The next research step is another entry version, or a rerun after those three symbols have a named M15 source. That step still contains no live trading.

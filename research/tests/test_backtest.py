@@ -14,7 +14,8 @@ from forexgold.backtest.ev import parse_records
 from forexgold.backtest.engine import BookResult, ForcedSignal, Trade, run_book
 from forexgold.backtest.report import decide
 from forexgold.risk import load_risk_profile
-from forexgold.strategy import load_strategy_profile
+from forexgold.strategy import load_strategy_profile, regime_broken
+from forexgold.types import IndicatorSnapshot
 
 ROOT = Path(__file__).resolve().parents[2]
 UTC = timezone.utc
@@ -166,6 +167,55 @@ def test_take_profit_and_stop_priority():
     )
     assert gapped.trades[0].reason == "gap_stop"
     assert gapped.trades[0].exit < gapped.trades[0].stop
+
+
+def test_regime_exit_fills_at_the_next_open_before_a_later_target():
+    assert regime_broken("long", "neutral")
+    assert not regime_broken("long", "bullish")
+    start = datetime(2024, 1, 2, 10, tzinfo=UTC)
+    bars = [
+        _bar(start, 1.10, 1.10012),
+        _bar(start + timedelta(minutes=15), 1.101, 1.10112),
+        _bar(start + timedelta(minutes=30), 1.101, 1.10112, bid_high=1.20, bid_low=1.1005),
+    ]
+    held = _series("EURUSD", bars)
+    held.higher = [None, _snapshot("neutral"), _snapshot("bullish")]
+    profile = _profile("forex")
+    risk = _risk()
+
+    def only_first(_symbol, index, _bar):
+        if index == 0:
+            return ForcedSignal("long", 0.002)
+        return None
+
+    kept = run_book(
+        ["EURUSD"],
+        {"EURUSD": held},
+        {"EURUSD": profile},
+        risk,
+        label="hold",
+        signal_override=only_first,
+    )
+    assert kept.trades[0].reason == "take_profit"
+    exiting = run_book(
+        ["EURUSD"],
+        {"EURUSD": held},
+        {"EURUSD": _profile("forex-0.2.0")},
+        risk,
+        label="exit",
+        signal_override=only_first,
+    )
+    assert exiting.trades[0].reason == "regime_exit"
+    assert exiting.trades[0].exit < exiting.trades[0].take_profit
+    assert exiting.trades[0].stop is not None
+
+
+def _snapshot(state: str) -> IndicatorSnapshot:
+    close = 1.1
+    slow = 1.0 if state == "bullish" else 1.2 if state == "bearish" else 1.1
+    fast = slow + (0.01 if state == "bullish" else -0.01 if state == "bearish" else 0.0)
+    moment = datetime(2024, 1, 2, tzinfo=UTC)
+    return IndicatorSnapshot("H4", moment, close, close, close, fast, slow, 50, 0, 0, 0, 0, 0.001)
 
 
 def test_decision_revises_a_flat_book_and_keeps_a_stable_gain():

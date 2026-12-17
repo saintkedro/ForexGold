@@ -2,7 +2,7 @@
 
 ForexGold is an independent, commercially deployable automated trading product for Forex and Gold on MetaTrader 5.
 
-**Status: Milestone 6 — demo dashboard shell.** The M3 decision still stands: do not port `fg-trend-0.1.0` to an Expert Advisor. Live trading is not implemented. No Expert Advisor in this repository sends orders. The research report is not a performance claim.
+**Status: Milestone 6 — demo dashboard shell.** M3 recorded REVISE for `fg-trend-0.1.0`, `fg-trend-0.2.0`, and `fg-trend-0.3.0`. Do not port these versions to an Expert Advisor. Live trading is not implemented. No Expert Advisor in this repository sends orders. The research reports are not performance claims.
 
 No strategy in this repository is assumed to be profitable. Backtesting and forward testing are mandatory before any live trading milestone.
 

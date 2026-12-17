@@ -3,11 +3,21 @@ import path from "node:path";
 
 import { DEFAULT_RISK, type RiskDraft, type StrategyName } from "./presets";
 
+export type PaperTrade = {
+  id: string;
+  title: string;
+  symbol: string;
+  pnl: number;
+  equityAfter: number;
+};
+
 export type DemoState = {
   strategy: StrategyName;
   risk: RiskDraft;
   accounts: { accountLogin: string; brokerName: string }[];
   notes: { ts: string; text: string }[];
+  equity: number;
+  paperTrades: PaperTrade[];
 };
 
 const FILE = path.join(process.cwd(), "data", "demo-state.json");
@@ -22,17 +32,25 @@ function fresh(): DemoState {
         ts: "Sample",
         text: "EURUSD was skipped because the spread was wider than the limit. This is an example, not a live trade.",
       },
-      {
-        ts: "Sample",
-        text: "Open trades keep their stop loss even when new entries are paused.",
-      },
     ],
+    equity: 10_000,
+    paperTrades: [],
   };
 }
 
 export function readState(): DemoState {
   try {
-    return JSON.parse(readFileSync(FILE, "utf8")) as DemoState;
+    const saved = JSON.parse(readFileSync(FILE, "utf8")) as Partial<DemoState>;
+    const base = fresh();
+    return {
+      ...base,
+      ...saved,
+      risk: { ...base.risk, ...saved.risk },
+      accounts: saved.accounts ?? [],
+      notes: saved.notes ?? base.notes,
+      equity: typeof saved.equity === "number" ? saved.equity : base.equity,
+      paperTrades: saved.paperTrades ?? [],
+    };
   } catch {
     return fresh();
   }
