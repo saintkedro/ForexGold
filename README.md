@@ -2,7 +2,7 @@
 
 ForexGold is an independent, commercially deployable automated trading product for Forex and Gold on MetaTrader 5.
 
-**Status: Milestone 1 — repository skeleton and schemas.** Live trading is not implemented. No Expert Advisor in this repository sends orders. Trading logic and performance claims stay out of scope until each later milestone is approved.
+**Status: Milestone 2 — Python research harness on synthetic bars.** Live trading is not implemented. No Expert Advisor in this repository sends orders. Research tests check decision logic only. They are not a performance result.
 
 No strategy in this repository is assumed to be profitable. Backtesting and forward testing are mandatory before any live trading milestone.
 

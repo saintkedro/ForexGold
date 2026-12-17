@@ -1,0 +1,20 @@
+[project]
+name = "forexgold"
+version = "0.2.0"
+description = "ForexGold research harness. Decision logic only. Not a trading system and not a performance claim."
+requires-python = ">=3.12"
+readme = "README.md"
+
+[project.scripts]
+forexgold-parity = "forexgold.parity:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
