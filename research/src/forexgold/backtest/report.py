@@ -81,7 +81,21 @@ def write_report(
         "Live trading is not enabled. This file stays out of product and marketing pages.",
         "",
     ]
-    if strategy_version == "fg-trend-0.3.0":
+    if strategy_version == "fg-trend-0.5.0":
+        lines.extend(
+            [
+                "This version keeps the fg-trend-0.1.0 higher-timeframe confirmation, stop, and target. It drops the M15 pullback, the RSI band, and the session filter. A new entry requires a fresh M15 MACD histogram cross in the direction of that trend, with price still on the trend side of the slow EMA. Parameters were not searched.",
+                "",
+            ]
+        )
+    elif strategy_version == "fg-trend-0.4.0":
+        lines.extend(
+            [
+                "This version keeps the fg-trend-0.1.0 entries, stop, and target. A new entry is allowed only when the M15 bar opens inside the profile session, measured in UTC: Forex 07:00–20:00, Gold 08:00–20:00. The 20:00 bar is outside the window. An open trade still exits at its stop or target. Parameters were not searched.",
+                "",
+            ]
+        )
+    elif strategy_version == "fg-trend-0.3.0":
         lines.extend(
             [
                 "This version keeps the fg-trend-0.1.0 stop, target, and higher-timeframe rules. The one entry change is that a pullback must reach the slow EMA, not only the fast EMA, before a resume can enter. The 0.2.0 regime exit stays off. Parameters were not searched.",

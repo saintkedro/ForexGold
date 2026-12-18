@@ -107,6 +107,8 @@ All must be true:
 8. Spread filter: `spreadPrice <= maxSpreadAtrFraction * atr[t]`, and `atr[t] > 0`.
 9. Optional ATR floor/ceiling when the corresponding parameter is non-zero.
 
+`fg-trend-0.5.0` replaces steps 3 through 7 on the long side with one test: `close[t] > emaSlow[t]`, `macdHist[t] > 0`, and `macdHist[t-1] <= 0`.
+
 ### 4.2 Short
 
 All must be true:
@@ -119,6 +121,8 @@ All must be true:
 6. RSI band: `rsiShortMin <= rsi[t] <= rsiShortMax`.
 7. MACD resume: `macdHist[t] < 0` and `macdHist[t] < macdHist[t-1]`.
 8. The same spread and ATR filters as the long side.
+
+`fg-trend-0.5.0` replaces steps 3 through 7 on the short side with `close[t] < emaSlow[t]`, `macdHist[t] < 0`, and `macdHist[t-1] >= 0`.
 
 ### 4.3 Flat
 
@@ -165,7 +169,7 @@ Opposite signals do not reverse a position in v0.1. The open trade keeps its ori
 
 ## 7. Sessions and trading hours
 
-`requireSession` defaults to false so the first backtests are comparable across brokers. When a later study enables it, the proposed windows are broker-server time:
+`requireSession` defaults to false in `fg-trend-0.1.0` so the first backtests are comparable across brokers. `fg-trend-0.4.0` turns it on. This research clock is UTC, because the historical bars have no separate broker-server offset. A bar is inside the window when its open time is at or after the start and before the end:
 
 | Profile | Window |
 | --- | --- |
@@ -215,5 +219,7 @@ A weak or unstable research result stops the execution milestone. It does not tr
 | `fg-trend-0.1.0` | This document's entry rules and the parameter table above. Holds until the stop or the target. |
 | `fg-trend-0.2.0` | The same entries. Also exits at the next M15 open when the closed H4 regime no longer supports the open trade. |
 | `fg-trend-0.3.0` | The same stop and target as 0.1.0. A pullback must reach the slow EMA before a resume can enter. The 0.2.0 exit stays off. |
+| `fg-trend-0.4.0` | The same entries, stop, and target as 0.1.0. New entries only while the M15 bar opens inside the UTC session: Forex 07:00–20:00, Gold 08:00–20:00. |
+| `fg-trend-0.5.0` | Same H4 and H1 confirmation, stop, and target as 0.1.0. The M15 entry is a fresh MACD histogram cross in that direction, with price still beyond the slow EMA. No pullback test, RSI band, or session filter. |
 
 Any change to a comparison, a period, or a default parameter increments the version. The EA logs the version on every signal and order.

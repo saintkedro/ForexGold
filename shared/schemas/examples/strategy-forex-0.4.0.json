@@ -1,0 +1,27 @@
+{
+  "version": "fg-trend-0.4.0",
+  "profile": "forex",
+  "logicalSymbols": ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "EURJPY", "GBPJPY"],
+  "timeframes": { "entry": "M15", "confirmation": "H1", "regime": "H4" },
+  "parameters": {
+    "emaFastPeriod": 20,
+    "emaSlowPeriod": 50,
+    "rsiPeriod": 14,
+    "rsiLongMin": 45,
+    "rsiLongMax": 68,
+    "rsiShortMin": 32,
+    "rsiShortMax": 55,
+    "macdFast": 12,
+    "macdSlow": 26,
+    "macdSignal": 9,
+    "atrPeriod": 14,
+    "slAtrMult": 1.5,
+    "rewardMultiple": 2,
+    "maxSpreadAtrFraction": 0.1,
+    "minAtrPrice": 0,
+    "maxAtrPrice": 0,
+    "requireSession": true,
+    "sessionStart": "07:00",
+    "sessionEnd": "20:00"
+  }
+}

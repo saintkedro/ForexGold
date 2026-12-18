@@ -2,7 +2,7 @@
 
 Python harness for `fg-trend-0.1.0`, `fg-trend-0.2.0`, and `fg-risk-0.1.0`.
 
-`fg-trend-0.3.0` keeps the 0.1.0 stop and target and requires the pullback to reach the slow EMA. Run `python -m forexgold.backtest --strategy 0.3.0`. That writes `research/reports/m3-2024-fg-trend-0.3.0.md`. Pass `--strategy 0.1.0` or `--strategy 0.2.0` for the earlier reports. The report is not a performance claim.
+`fg-trend-0.5.0` enters on a fresh M15 MACD histogram cross in the direction of the confirmed higher-timeframe trend. Run `python -m forexgold.backtest --strategy 0.5.0`. That writes `research/reports/m3-2024-fg-trend-0.5.0.md`. Earlier versions stay available with `--strategy 0.1.0` through `0.4.0`. The report is not a performance claim.
 
 This package evaluates indicators, signal direction, and risk decisions on synthetic bars. It does not send brokerage orders. A passing test is a logic check. It is not evidence that the strategy makes money.
 

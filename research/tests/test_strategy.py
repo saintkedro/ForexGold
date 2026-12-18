@@ -133,6 +133,41 @@ def test_slow_ema_pullback_rejects_a_fast_ema_touch():
     assert deep.direction == "long"
 
 
+def test_session_window_uses_the_bar_open_in_utc():
+    fixture = load_fixture()
+    case = next(item for item in fixture["signals"] if item["name"] == "long")
+    higher = _snapshot(case["higher"])
+    confirmation = _snapshot(case["confirmation"])
+    previous = _snapshot(case["previous"])
+    entry = _snapshot(case["entry"])
+    forex = _profile("forex-0.4.0")
+    assert evaluate_signal(forex, "EURUSD", higher, confirmation, previous, entry, case["spreadPrice"]).direction == "long"
+    early = replace(entry, bar_open_time=entry.bar_open_time.replace(hour=6, minute=45))
+    closing = replace(entry, bar_open_time=entry.bar_open_time.replace(hour=20, minute=0))
+    for blocked in (early, closing):
+        signal = evaluate_signal(forex, "EURUSD", higher, confirmation, previous, blocked, case["spreadPrice"])
+        assert signal.direction == "flat"
+        assert any(reason.rule == "SESSION" and not reason.passed for reason in signal.reasons)
+    gold = _profile("gold-0.4.0")
+    before_gold = replace(entry, bar_open_time=entry.bar_open_time.replace(hour=7, minute=0))
+    gold_open = replace(entry, bar_open_time=entry.bar_open_time.replace(hour=8, minute=0))
+    assert evaluate_signal(gold, "XAUUSD", higher, confirmation, previous, before_gold, case["spreadPrice"]).direction == "flat"
+    assert evaluate_signal(gold, "XAUUSD", higher, confirmation, previous, gold_open, case["spreadPrice"]).direction == "long"
+
+
+def test_macd_cross_ignores_a_histogram_that_was_already_positive():
+    fixture = load_fixture()
+    case = next(item for item in fixture["signals"] if item["name"] == "long")
+    higher = _snapshot(case["higher"])
+    confirmation = _snapshot(case["confirmation"])
+    previous = _snapshot(case["previous"])
+    entry = _snapshot(case["entry"])
+    profile = _profile("forex-0.5.0")
+    assert evaluate_signal(profile, "EURUSD", higher, confirmation, previous, entry, case["spreadPrice"]).direction == "flat"
+    crossed = replace(entry, macd_hist_previous=-0.0001)
+    assert evaluate_signal(profile, "EURUSD", higher, confirmation, previous, crossed, case["spreadPrice"]).direction == "long"
+
+
 def test_parity_output_disclaims_performance(capsys):
     assert fixture_path().is_file()
     main()

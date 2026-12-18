@@ -251,4 +251,4 @@ External dependencies to provision per milestone, each in accounts owned by Fore
 
 ## 6. Immediate next step
 
-M3 recorded REVISE for `fg-trend-0.1.0`, `fg-trend-0.2.0`, and `fg-trend-0.3.0`. Do not start M4 on these versions. `0.3.0` requires the pullback to reach the slow EMA. On the 2024 window that book is negative under the stated costs, and USDCAD, NZDUSD, and EURJPY still have no M15 source. The next research step is another entry version, or a rerun after those three symbols have a named M15 source. That step still contains no live trading.
+M3 recorded REVISE for `fg-trend-0.1.0` through `fg-trend-0.5.0`. Do not start M4 on these versions. The research recovery notes are `docs/STRATEGY_RESEARCH_AUDIT.md`, `docs/MARKET_DATA_AUDIT.md`, `docs/STRATEGY_VALIDATION_PROTOCOL.md`, and `docs/STRATEGY_IMPROVEMENT_PLAN.md`. They are waiting for human review. No new strategy run starts until that protocol is accepted, and live trading stays off.

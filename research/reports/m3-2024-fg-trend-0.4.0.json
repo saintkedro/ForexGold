@@ -1,0 +1,14 @@
+{
+  "disclaimer": "This report tests fg-trend-0.4.0 and fg-risk-0.1.0 on historical bars. It is not evidence that the strategy is profitable, and it is not a marketing claim.",
+  "strategyVersion": "fg-trend-0.4.0",
+  "decision": "REVISE",
+  "reasons": [
+    "Fewer than 5000 M15 bars: USDCAD, NZDUSD, EURJPY.",
+    "6 symbols have at least 5 closes, below 8.",
+    "Isolated book result is negative under the stated costs.",
+    "Adding the stress spread flips the sign of the book result."
+  ],
+  "totalPnl": -800.9758956961705,
+  "closedTrades": 182,
+  "generatedAt": "2026-12-17T22:59:39+01:00"
+}

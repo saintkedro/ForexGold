@@ -36,7 +36,7 @@ def main() -> None:
         help="Download Dukascopy ticks for symbols missing from the EV catalogue",
     )
     parser.add_argument("--cache", type=Path, default=ROOT / "research" / "data" / "ev")
-    parser.add_argument("--strategy", choices=("0.1.0", "0.2.0", "0.3.0"), default="0.3.0")
+    parser.add_argument("--strategy", choices=("0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0"), default="0.5.0")
     parser.add_argument("--report", type=Path, default=None)
     args = parser.parse_args()
     start = date.fromisoformat(args.start)
@@ -48,6 +48,8 @@ def main() -> None:
             "0.1.0": "m3-2024-dukascopy.md",
             "0.2.0": "m3-2024-fg-trend-0.2.0.md",
             "0.3.0": "m3-2024-fg-trend-0.3.0.md",
+            "0.4.0": "m3-2024-fg-trend-0.4.0.md",
+            "0.5.0": "m3-2024-fg-trend-0.5.0.md",
         }
         report = ROOT / "research" / "reports" / names[args.strategy]
     print(DISCLAIMER.replace("fg-trend-0.1.0", version), flush=True)

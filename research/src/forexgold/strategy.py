@@ -5,6 +5,12 @@ fg-trend-0.2.0 uses the same entries and also exits when the closed H4 regime
 is no longer in the trade's direction. That exit was reserved in the 0.1.0 spec.
 fg-trend-0.3.0 keeps the 0.1.0 stop and target, and requires the pullback to
 reach the slow EMA before a resume can enter. The 0.2.0 exit stays off.
+fg-trend-0.4.0 keeps the 0.1.0 entries and only allows a new one while the
+UTC clock is inside the profile session. Open trades still exit at the stop
+or the target.
+fg-trend-0.5.0 drops the pullback, RSI band, and session filter. A new entry
+requires the confirmed higher-timeframe trend and a fresh M15 MACD histogram
+cross in that direction. The stop and target stay as in 0.1.0.
 """
 
 from __future__ import annotations
@@ -37,6 +43,9 @@ class StrategyParameters:
     require_session: bool
     exit_on_regime_break: bool = False
     pullback_to_slow_ema: bool = False
+    session_start: str | None = None
+    session_end: str | None = None
+    entry_mode: str = "pullback"
 
 
 @dataclass(frozen=True)
@@ -73,6 +82,9 @@ def load_strategy_profile(data: dict) -> StrategyProfile:
             require_session=parameters["requireSession"],
             exit_on_regime_break=bool(parameters.get("exitOnRegimeBreak", False)),
             pullback_to_slow_ema=bool(parameters.get("pullbackToSlowEma", False)),
+            session_start=parameters.get("sessionStart"),
+            session_end=parameters.get("sessionEnd"),
+            entry_mode=str(parameters.get("entryMode", "pullback")),
         ),
     )
 
@@ -138,11 +150,13 @@ def evaluate_signal(
     spread_limit = parameters.max_spread_atr_fraction * entry.atr
     spread_ok = entry.atr > 0 and spread_price <= spread_limit
     atr_ok = _atr_ok(parameters.min_atr_price, parameters.max_atr_price, entry.atr)
+    session_ok = _session_ok(parameters, entry.bar_open_time)
     reasons.append(Reason("SPREAD", spread_ok, f"{spread_price} vs {spread_limit}"))
     reasons.append(Reason("ATR", atr_ok, str(entry.atr)))
+    reasons.append(Reason("SESSION", session_ok, entry.bar_open_time.strftime("%H:%M")))
 
-    long_ok = long_trend and _long_entry(parameters, previous, entry) and spread_ok and atr_ok
-    short_ok = short_trend and _short_entry(parameters, previous, entry) and spread_ok and atr_ok
+    long_ok = long_trend and _long_entry(parameters, previous, entry) and spread_ok and atr_ok and session_ok
+    short_ok = short_trend and _short_entry(parameters, previous, entry) and spread_ok and atr_ok and session_ok
     direction, direction_reasons = finalize_direction(long_ok, short_ok)
     reasons.extend(direction_reasons)
     return Signal(
@@ -173,6 +187,26 @@ def _pulled_back(
     return previous_extreme >= level_previous or entry_extreme >= level_entry
 
 
+def _session_ok(parameters: StrategyParameters, moment) -> bool:
+    if not parameters.require_session:
+        return True
+    start = _minutes(parameters.session_start)
+    end = _minutes(parameters.session_end)
+    if start is None or end is None or start >= end:
+        return False
+    clock = moment.hour * 60 + moment.minute
+    return start <= clock < end
+
+
+def _minutes(value: str | None) -> int | None:
+    if value is None or len(value) != 5 or value[2] != ":":
+        return None
+    hour, minute = value.split(":")
+    if not (hour.isdigit() and minute.isdigit()):
+        return None
+    return int(hour) * 60 + int(minute)
+
+
 def _atr_ok(floor: float, ceiling: float, atr_value: float) -> bool:
     if atr_value <= 0:
         return False
@@ -186,6 +220,8 @@ def _atr_ok(floor: float, ceiling: float, atr_value: float) -> bool:
 def _long_entry(
     parameters: StrategyParameters, previous: IndicatorSnapshot, entry: IndicatorSnapshot
 ) -> bool:
+    if parameters.entry_mode == "macd_cross":
+        return entry.close > entry.ema_slow and entry.macd_hist > 0 and entry.macd_hist_previous <= 0
     pulled_back = _pulled_back(
         parameters.pullback_to_slow_ema,
         previous.low,
@@ -205,6 +241,8 @@ def _long_entry(
 def _short_entry(
     parameters: StrategyParameters, previous: IndicatorSnapshot, entry: IndicatorSnapshot
 ) -> bool:
+    if parameters.entry_mode == "macd_cross":
+        return entry.close < entry.ema_slow and entry.macd_hist < 0 and entry.macd_hist_previous >= 0
     pulled_back = _pulled_back(
         parameters.pullback_to_slow_ema,
         previous.high,
