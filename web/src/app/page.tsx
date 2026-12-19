@@ -15,7 +15,7 @@ export default function HomePage() {
       </header>
       <section className="hero">
         <div>
-          <div className="kicker">Practice workspace</div>
+          <div className="kicker">Trade Smarter. Automate Better.</div>
           <h1>A Forex and Gold assistant you can try before a broker is involved.</h1>
           <p className="lede">
             ForexGold shows the entry, the stop, and the target on a $10,000 practice balance.

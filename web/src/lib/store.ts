@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { DEFAULT_RISK, type RiskDraft, type StrategyName } from "./presets";
+import { migrateLegacyState } from "./store-migrate";
 
 export type PaperTrade = {
   id: string;
@@ -11,6 +12,35 @@ export type PaperTrade = {
   equityAfter: number;
 };
 
+export type PaperPosition = {
+  id: string;
+  symbol: string;
+  side: "buy" | "sell";
+  lots: number;
+  entry: number;
+  stop: number;
+  target: number;
+  openedAt: string;
+  indicativeEntry: boolean;
+  floatingPnl?: number;
+  strategy?: StrategyName;
+};
+
+export type ClosedPosition = PaperPosition & {
+  closedAt: string;
+  exit: number;
+  pnl: number;
+};
+
+export type PaperOrder = {
+  id: string;
+  symbol: string;
+  side: "buy" | "sell";
+  lots: number;
+  createdAt: string;
+  status: "filled" | "cancelled";
+};
+
 export type DemoState = {
   strategy: StrategyName;
   risk: RiskDraft;
@@ -18,6 +48,10 @@ export type DemoState = {
   notes: { ts: string; text: string }[];
   equity: number;
   paperTrades: PaperTrade[];
+  openPositions: PaperPosition[];
+  closedPositions: ClosedPosition[];
+  orders: PaperOrder[];
+  migratedFromLegacy?: boolean;
 };
 
 const FILE = path.join(process.cwd(), "data", "demo-state.json");
@@ -35,6 +69,9 @@ function fresh(): DemoState {
     ],
     equity: 10_000,
     paperTrades: [],
+    openPositions: [],
+    closedPositions: [],
+    orders: [],
   };
 }
 
@@ -42,15 +79,15 @@ export function readState(): DemoState {
   try {
     const saved = JSON.parse(readFileSync(FILE, "utf8")) as Partial<DemoState>;
     const base = fresh();
-    return {
-      ...base,
-      ...saved,
-      risk: { ...base.risk, ...saved.risk },
-      accounts: saved.accounts ?? [],
-      notes: saved.notes ?? base.notes,
-      equity: typeof saved.equity === "number" ? saved.equity : base.equity,
-      paperTrades: saved.paperTrades ?? [],
-    };
+    const state = migrateLegacyState(saved, base);
+    if (state.migratedFromLegacy && !saved.migratedFromLegacy) {
+      state.notes.unshift({
+        ts: new Date().toISOString(),
+        text: `Migrated ${saved.paperTrades?.length ?? 0} legacy practice records into closed paper positions (history preserved).`,
+      });
+      writeState(state);
+    }
+    return state;
   } catch {
     return fresh();
   }

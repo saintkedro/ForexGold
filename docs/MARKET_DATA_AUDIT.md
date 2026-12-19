@@ -79,3 +79,7 @@ Reproducible steps, without choosing a vendor the host does not serve:
 4. Only then add the symbol to the loader tuple and rerun. A rerun of 0.1.0 through 0.5.0 on new bars is a reproduction, not a new strategy.
 
 No year other than 2024 is on disk. A test on 2022 or 2023 cannot start until those files pass the same checks.
+
+## Dashboard feeds (cross-reference)
+
+Visitor-facing charts in the Next.js app use **TradingView embeds** (display only). Server-side quotes and bars for Market Watch, charts, paper marks, and alerts are documented in [MARKET_DATA_PROVIDERS.md](./MARKET_DATA_PROVIDERS.md) and [MARKET_INTELLIGENCE_ARCHITECTURE.md](./MARKET_INTELLIGENCE_ARCHITECTURE.md). That path does **not** change this research cache or EV/Dukascopy conclusions.
